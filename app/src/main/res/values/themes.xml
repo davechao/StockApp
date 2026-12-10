@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- DayNight：深色模式下啟動視窗背景也會跟著變深，避免開啟瞬間閃白 -->
+    <style name="Theme.StockApp" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+
+        <!-- 啟動畫面（Android 12+ 系統 splash）：背景與 icon 底色一致，避免深色模式下整片黑 -->
+        <item name="android:windowSplashScreenBackground">#0F1B2D</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated</item>
+    </style>
+</resources>

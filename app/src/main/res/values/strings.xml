@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">StockApp</string>
+
+    <string name="title_stock_list">上市個股日成交</string>
+    <string name="action_sort">排序</string>
+    <string name="action_retry">重試</string>
+    <string name="action_close">關閉</string>
+
+    <string name="error_load_failed">資料載入失敗，請檢查網路後重試</string>
+    <string name="warning_partial_data">部分資料（月平均價、本益比等）暫時無法取得</string>
+    <string name="empty_stock_list">目前沒有資料，可能為休市日或資料尚未更新</string>
+    <string name="action_reload">重新載入</string>
+    <string name="error_refresh_failed">更新失敗，目前顯示的是舊資料</string>
+
+    <string name="label_opening_price">開盤價</string>
+    <string name="label_closing_price">收盤價</string>
+    <string name="label_highest_price">最高價</string>
+    <string name="label_lowest_price">最低價</string>
+    <string name="label_change">漲跌價差</string>
+    <string name="label_monthly_average">月平均價</string>
+    <string name="label_transaction_count">成交筆數</string>
+    <string name="label_trade_volume">成交股數</string>
+    <string name="label_trade_value">成交金額</string>
+
+    <string name="label_pe_ratio">本益比</string>
+    <string name="label_dividend_yield" formatted="false">殖利率(%)</string>
+    <string name="label_pb_ratio">股價淨值比</string>
+
+    <string name="sort_code_desc">依股票代號降序</string>
+    <string name="sort_code_asc">依股票代號升序</string>
+    <string name="sort_change_desc">依漲跌價差降序</string>
+    <string name="sort_change_asc">依漲跌價差升序</string>
+    <string name="sort_volume_desc">依成交股數降序</string>
+    <string name="sort_volume_asc">依成交股數升序</string>
+
+    <string name="stock_title_format">%1$s %2$s</string>
+</resources>
