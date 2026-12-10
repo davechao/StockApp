@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.twse.stockapp.R
 import com.twse.stockapp.ui.stocklist.StockUi
 
-/** 點選牌卡後顯示本益比、殖利率(%)、股價淨值比。 */
+/** 點選牌卡後顯示本益比, 殖利率(%), 股價淨值比 */
 @Composable
 fun StockDetailDialog(stock: StockUi, onDismiss: () -> Unit) {
     AlertDialog(

@@ -3,7 +3,7 @@ package com.twse.stockapp.ui.stocklist
 import com.twse.stockapp.model.Stock
 import java.util.Locale
 
-/** 漲跌趨勢，台股：紅漲綠跌。 */
+/** 漲跌趨勢, 台股：紅漲綠跌。 */
 enum class Trend { UP, DOWN, FLAT }
 
 data class StockUi(

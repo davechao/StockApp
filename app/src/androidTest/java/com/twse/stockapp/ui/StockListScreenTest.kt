@@ -17,6 +17,7 @@ import com.twse.stockapp.ui.stocklist.SKELETON_TEST_TAG
 import com.twse.stockapp.ui.stocklist.StockListScreen
 import com.twse.stockapp.ui.theme.StockAppTheme
 import com.twse.stockapp.viewmodel.StockListIntent
+import com.twse.stockapp.viewmodel.StockListContent
 import com.twse.stockapp.viewmodel.StockListState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -46,7 +47,7 @@ class StockListScreenTest {
 
     @Test
     fun loading_showsSkeletonInsteadOfCards() {
-        show(StockListState(isLoading = true))
+        show(StockListState(content = StockListContent.Loading))
 
         composeRule.onNodeWithTag(SKELETON_TEST_TAG).assertIsDisplayed()
         composeRule.onAllNodesWithText("台積電").assertCountEquals(0)
@@ -54,7 +55,7 @@ class StockListScreenTest {
 
     @Test
     fun error_showsMessageAndRetrySendsLoadIntent() {
-        show(StockListState(isLoading = false, hasError = true))
+        show(StockListState(content = StockListContent.Error))
 
         composeRule.onNodeWithText(string(R.string.error_load_failed)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.action_retry)).performClick()
@@ -64,7 +65,7 @@ class StockListScreenTest {
 
     @Test
     fun emptyList_showsEmptyStateAndReloadSendsLoadIntent() {
-        show(StockListState(isLoading = false, stocks = emptyList()))
+        show(StockListState(content = StockListContent.Loaded(emptyList())))
 
         composeRule.onNodeWithText(string(R.string.empty_stock_list)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.action_reload)).performClick()
@@ -74,7 +75,7 @@ class StockListScreenTest {
 
     @Test
     fun list_showsStocksAndClickSendsSelectIntent() {
-        show(StockListState(isLoading = false, stocks = listOf(tsmc, foxconn)))
+        show(StockListState(content = StockListContent.Loaded(listOf(tsmc, foxconn))))
 
         composeRule.onNodeWithText("台積電").assertIsDisplayed()
         composeRule.onNodeWithText("鴻海").performClick()
@@ -84,7 +85,7 @@ class StockListScreenTest {
 
     @Test
     fun sortIcon_sendsOpenSortSheetIntent() {
-        show(StockListState(isLoading = false, stocks = listOf(tsmc)))
+        show(StockListState(content = StockListContent.Loaded(listOf(tsmc))))
 
         composeRule.onNodeWithContentDescription(string(R.string.action_sort)).performClick()
 
@@ -93,7 +94,7 @@ class StockListScreenTest {
 
     @Test
     fun sortSheet_listsOptionsAndSelectSendsIntent() {
-        show(StockListState(isLoading = false, stocks = listOf(tsmc), isSortSheetVisible = true))
+        show(StockListState(content = StockListContent.Loaded(listOf(tsmc)), isSortSheetVisible = true))
 
         composeRule.onNodeWithText(string(R.string.sort_code_desc)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.sort_code_asc)).performClick()
@@ -104,7 +105,7 @@ class StockListScreenTest {
 
     @Test
     fun detailDialog_showsValuationAndCloseSendsDismissIntent() {
-        show(StockListState(isLoading = false, stocks = listOf(tsmc), selectedStock = tsmc))
+        show(StockListState(content = StockListContent.Loaded(listOf(tsmc)), selectedStock = tsmc))
 
         composeRule.onNodeWithText(string(R.string.stock_title_format, "2330", "台積電")).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.label_pe_ratio)).assertIsDisplayed()

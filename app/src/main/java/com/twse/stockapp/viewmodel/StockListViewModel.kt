@@ -27,8 +27,8 @@ class StockListViewModel @Inject constructor(
     private val _state = MutableStateFlow(StockListState())
     val state: StateFlow<StockListState> = _state.asStateFlow()
 
-    private val _events = Channel<StockListEvent>(Channel.BUFFERED)
-    val events = _events.receiveAsFlow()
+    private val _effects = Channel<StockListEffect>(Channel.BUFFERED)
+    val effects = _effects.receiveAsFlow()
 
     /** 原始（未排序）資料, 排序條件變更時重新計算 UI List */
     private var allStocks: List<Stock> = emptyList()
@@ -54,28 +54,34 @@ class StockListViewModel @Inject constructor(
     private fun load(isRefresh: Boolean) {
         if (loadJob?.isActive == true) return
         _state.update {
-            if (isRefresh) it.copy(isRefreshing = true) else it.copy(isLoading = true, hasError = false)
+            val loaded = it.content as? StockListContent.Loaded
+            if (isRefresh && loaded != null) {
+                it.copy(content = loaded.copy(isRefreshing = true))
+            } else {
+                it.copy(content = StockListContent.Loading)
+            }
         }
         loadJob = viewModelScope.launch {
             getStocks().fold(
                 onSuccess = { data ->
                     allStocks = data.stocks
                     _state.update {
-                        it.copy(
-                            isLoading = false,
-                            isRefreshing = false,
-                            hasError = false,
-                            stocks = sortedUi(it.sortOption),
-                        )
+                        it.copy(content = StockListContent.Loaded(sortedUi(it.sortOption)))
                     }
-                    if (data.isPartial) _events.send(StockListEvent.PartialData)
+                    if (data.isPartial) _effects.send(StockListEffect.PartialData)
                 },
                 onFailure = {
                     val hasData = allStocks.isNotEmpty()
                     _state.update {
-                        it.copy(isLoading = false, isRefreshing = false, hasError = !hasData)
+                        it.copy(
+                            content = if (hasData) {
+                                StockListContent.Loaded(sortedUi(it.sortOption))
+                            } else {
+                                StockListContent.Error
+                            },
+                        )
                     }
-                    if (hasData) _events.send(StockListEvent.RefreshFailed)
+                    if (hasData) _effects.send(StockListEffect.RefreshFailed)
                 },
             )
         }
@@ -83,7 +89,12 @@ class StockListViewModel @Inject constructor(
 
     private fun applySort(option: SortOption) {
         _state.update {
-            it.copy(sortOption = option, isSortSheetVisible = false, stocks = sortedUi(option))
+            val loaded = it.content as? StockListContent.Loaded
+            it.copy(
+                sortOption = option,
+                isSortSheetVisible = false,
+                content = loaded?.copy(stocks = sortedUi(option)) ?: it.content,
+            )
         }
     }
 

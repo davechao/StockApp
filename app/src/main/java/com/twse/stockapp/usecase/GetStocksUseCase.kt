@@ -8,5 +8,9 @@ class GetStocksUseCase @Inject constructor(
     private val repository: StockRepository,
 ) {
     suspend operator fun invoke(): Result<StockData> = runCatching { repository.getStocks() }
-        .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
+        .onFailure {
+            when (it) {
+                is kotlin.coroutines.cancellation.CancellationException -> throw it
+            }
+        }
 }

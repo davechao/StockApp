@@ -6,28 +6,24 @@
 
 ## 功能
 
-- 合併三支 API 顯示個股：`STOCK_DAY_ALL`（日成交）、`STOCK_DAY_AVG_ALL`（月平均價）、`BWIBBU_ALL`（本益比等）
-- 收盤價高於月平均價為紅字，低於為綠字；漲跌價差正為紅字，負為綠字
-- 右上角 icon 開啟 bottom sheet 排序，預設降序
-- 點選卡片以 Dialog 顯示本益比、殖利率(%)、股價淨值比
-- Compose 自訂元件、列表動畫與骨架屏、深色模式、橫屏、單元測試與 UI 測試
+- 顯示台灣證交所上市個股列表（代號、名稱、收盤價、漲跌價差等）
+- 依收盤價與月平均價比較，以紅 / 綠色標示漲跌
+- 可依代號、漲跌、成交量排序
+- 點選個股查看本益比、殖利率、股價淨值比
+- 支援下拉刷新、深色模式與橫屏
 
 ## 架構
 
-MVVMI + Clean Architecture，使用 Compose、Hilt、Retrofit、Coroutines。
+MVI + Clean Architecture，使用 Compose、Hilt、Retrofit、Coroutines。
 
-```
-View (Compose) ──Intent──▶ ViewModel ──▶ UseCase ──▶ Repository ──▶ Retrofit
-               ◀─State / Event─┘
-```
+採單向資料流，流程如下：
 
-| 套件 | 說明 |
-|---|---|
-| `ui/` | 畫面與元件 |
-| `viewmodel/` | State、Intent、Event 與 ViewModel |
-| `usecase/` | 取得與排序 |
-| `repository/` | 合併三支 API |
-| `api/`、`datasource/` | Retrofit 與 DTO |
+1. View（Compose）只負責顯示 State，使用者操作一律以 Intent 送給 ViewModel。
+2. ViewModel 收到 Intent 後，透過 UseCase → Repository → API 取得資料。
+3. 資料依原路回到 ViewModel，由 ViewModel 更新 State；需要一次性提示（例如: Snackbar）時則送出 Effect。
+4. View 收集 State 與 Effect 並重新繪製。
+
+State 只由 ViewModel 修改，View 不會直接改動資料。
 
 ## 建置與測試
 

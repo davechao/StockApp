@@ -8,7 +8,7 @@ import javax.inject.Inject
 
 class SortStocksUseCase @Inject constructor() {
 
-    /** 缺值（null）的個股無論升降序一律排在最後 */
+    /** null 的個股無論升降序一律排在最後 */
     operator fun invoke(stocks: List<Stock>, option: SortOption): List<Stock> {
         val comparator = when (option.field) {
             SortField.CODE -> comparator(option.order) { it.code }

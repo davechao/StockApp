@@ -27,7 +27,7 @@ fun Modifier.shimmer(): Modifier {
     )
     return drawBehind {
         val width = size.width.coerceAtLeast(1f)
-        // 高光寬度為元件寬度，位置從 -width 掃到 +width
+        // 高光寬度為元件寬度, 位置從 -width 掃到 +width
         val startX = -width + 2 * width * progress
         drawRect(
             brush = Brush.linearGradient(

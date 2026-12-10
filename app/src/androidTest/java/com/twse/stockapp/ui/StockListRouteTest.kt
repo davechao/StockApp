@@ -24,7 +24,7 @@ import org.junit.Rule
 import org.junit.Test
 import java.io.IOException
 
-/** 整合測試: mock repository -> UseCase -> ViewModel -> StockListRoute -> 畫面 */
+/** 整合測試: Mock Repository -> UseCase -> ViewModel -> StockListRoute -> UI */
 class StockListRouteTest {
 
     @get:Rule

@@ -30,7 +30,6 @@ class StockRepositoryImpl @Inject constructor(
         )
     }
 
-    /** 失敗時回傳 null；取消例外仍須往外拋。 */
     private suspend fun <T> runOptional(block: suspend () -> List<T>): List<T>? =
         try {
             block()

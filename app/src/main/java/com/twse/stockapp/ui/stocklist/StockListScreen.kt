@@ -39,12 +39,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.twse.stockapp.R
+import com.twse.stockapp.model.SortOption
 import com.twse.stockapp.ui.components.SortBottomSheet
 import com.twse.stockapp.ui.components.StockCard
 import com.twse.stockapp.ui.components.StockCardSkeleton
 import com.twse.stockapp.ui.components.entranceAnimation
 import com.twse.stockapp.ui.components.StockDetailDialog
-import com.twse.stockapp.viewmodel.StockListEvent
+import com.twse.stockapp.viewmodel.StockListContent
+import com.twse.stockapp.viewmodel.StockListEffect
 import com.twse.stockapp.viewmodel.StockListIntent
 import com.twse.stockapp.viewmodel.StockListState
 import com.twse.stockapp.viewmodel.StockListViewModel
@@ -55,7 +57,6 @@ private const val SKELETON_COUNT = 6
 private val CARD_MIN_WIDTH = 360.dp
 private const val ENTRANCE_ANIMATED_ITEMS = 8
 
-/** 負責串接 ViewModel：收集 state 與一次性事件。畫面本身見 [StockListScreen]。 */
 @Composable
 fun StockListRoute(
     viewModel: StockListViewModel = hiltViewModel(),
@@ -67,10 +68,10 @@ fun StockListRoute(
     val partialDataMessage = stringResource(R.string.warning_partial_data)
 
     LaunchedEffect(viewModel) {
-        viewModel.events.collect { event ->
-            when (event) {
-                StockListEvent.RefreshFailed -> snackbarHostState.showSnackbar(refreshFailedMessage)
-                StockListEvent.PartialData -> snackbarHostState.showSnackbar(partialDataMessage)
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                StockListEffect.RefreshFailed -> snackbarHostState.showSnackbar(refreshFailedMessage)
+                StockListEffect.PartialData -> snackbarHostState.showSnackbar(partialDataMessage)
             }
         }
     }
@@ -82,7 +83,6 @@ fun StockListRoute(
     )
 }
 
-/** 無狀態畫面：只依據傳入的 [state] 繪製，使用者操作一律透過 [onIntent] 往外送。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StockListScreen(
@@ -109,9 +109,9 @@ fun StockListScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        when {
-            state.isLoading -> SkeletonList(innerPadding)
-            state.hasError -> CenteredBox(innerPadding) {
+        when (val content = state.content) {
+            StockListContent.Loading -> SkeletonList(innerPadding)
+            StockListContent.Error -> CenteredBox(innerPadding) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(R.string.error_load_failed))
                     TextButton(
@@ -121,20 +121,27 @@ fun StockListScreen(
                     }
                 }
             }
-            state.stocks.isEmpty() -> CenteredBox(innerPadding) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(R.string.empty_stock_list))
-                    TextButton(onClick = { onIntent(StockListIntent.Load) }) {
-                        Text(stringResource(R.string.action_reload))
+            is StockListContent.Loaded -> if (content.stocks.isEmpty()) {
+                CenteredBox(innerPadding) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(stringResource(R.string.empty_stock_list))
+                        TextButton(onClick = { onIntent(StockListIntent.Load) }) {
+                            Text(stringResource(R.string.action_reload))
+                        }
                     }
                 }
-            }
-            else -> PullToRefreshBox(
-                isRefreshing = state.isRefreshing,
-                onRefresh = { onIntent(StockListIntent.Refresh) },
-                modifier = Modifier.padding(innerPadding).fillMaxSize(),
-            ) {
-                StockList(state = state, onIntent = onIntent)
+            } else {
+                PullToRefreshBox(
+                    isRefreshing = content.isRefreshing,
+                    onRefresh = { onIntent(StockListIntent.Refresh) },
+                    modifier = Modifier.padding(innerPadding).fillMaxSize(),
+                ) {
+                    StockList(
+                        stocks = content.stocks,
+                        sortOption = state.sortOption,
+                        onIntent = onIntent,
+                    )
+                }
             }
         }
     }
@@ -156,20 +163,21 @@ fun StockListScreen(
 
 @Composable
 private fun StockList(
-    state: StockListState,
+    stocks: List<StockUi>,
+    sortOption: SortOption,
     onIntent: (StockListIntent) -> Unit
 ) {
     val gridState = rememberLazyGridState()
     val animatedCodes = remember { mutableSetOf<String>() }
 
     var entrancePlayed by rememberSaveable { mutableStateOf(false) }
-    var lastSortOption by remember { mutableStateOf(state.sortOption) }
+    var lastSortOption by remember { mutableStateOf(sortOption) }
 
     LaunchedEffect(Unit) { entrancePlayed = true }
 
-    LaunchedEffect(state.sortOption) {
-        if (state.sortOption != lastSortOption) {
-            lastSortOption = state.sortOption
+    LaunchedEffect(sortOption) {
+        if (sortOption != lastSortOption) {
+            lastSortOption = sortOption
             gridState.scrollToItem(0)
         }
     }
@@ -182,7 +190,10 @@ private fun StockList(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        itemsIndexed(items = state.stocks, key = { _, stock -> stock.code }) { index, stock ->
+        itemsIndexed(
+            items = stocks,
+            key = { _, stock -> stock.code }
+        ) { index, stock ->
             val playEntrance = remember {
                 entrancePlayed.not() && animatedCodes.add(stock.code) && index < ENTRANCE_ANIMATED_ITEMS
             }
