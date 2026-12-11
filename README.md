@@ -2,7 +2,7 @@
 
 串接[臺灣證券交易所 OpenAPI](https://openapi.twse.com.tw/)，以卡片列表顯示上市個股的日成交資訊。
 
-> Demo 影片：[YouTube](https://youtube.com/shorts/LiI2g-i4hsM?feature=share)
+> Demo 影片：[YouTube](https://youtu.be/axgBX0MldYQ)
 
 ## 功能
 
